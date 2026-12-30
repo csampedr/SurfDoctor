@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Surf Doctor · Gestionale de PRUEBA</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:#f0f0f0;color:#111;font-size:15px;min-height:100vh;display:flex;flex-direction:column}
+.bar{background:#2b2b2b;color:#fff;padding:8px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar b{font-size:16px}
+.tag{background:#fff3b0;color:#6b4e00;border:1px solid #c9a20a;padding:1px 8px;font-size:12px}
+.nav{display:flex;flex-wrap:wrap;gap:8px;padding:8px 10px;background:#f0f0f0;border-bottom:1px solid #c4c4c4;align-items:center}
+.nav button{font:inherit;cursor:pointer;height:40px;padding:0 14px;border:2px solid #222;border-radius:5px;background:#fff;font-weight:bold}
+.nav button.act{background:#222;color:#fff}
+.nav .hint{margin-left:auto;font-size:13px;background:#fff3b0;border:1px solid #c9a20a;padding:4px 10px}
+.wrap{padding:10px;display:flex;flex-direction:column;gap:10px;flex:1}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tools input[type=search]{flex:1 1 220px;height:40px;border:1px solid #8a8a8a;padding:0 10px;font-size:16px}
+.tools label{display:flex;gap:6px;align-items:center;font-size:14px}
+.box{background:#fff;border:1px solid #c4c4c4}
+.tabla{overflow:auto;border:1px solid #d6d6d6;background:#fff;max-height:70vh}
+table{width:100%;border-collapse:collapse;min-width:820px}
+th{position:sticky;top:0;z-index:2;background:#e6e6e6;border:1px solid #b5b5b5;font-size:13px;height:30px;text-align:left;padding:0 6px;white-space:nowrap}
+td{border:1px solid #d6d6d6;height:56px;padding:4px 6px;font-size:15px;vertical-align:middle}
+td.num{font-weight:bold;white-space:nowrap}
+td.r{text-align:right;font-weight:bold;font-size:18px;white-space:nowrap}
+td.ctr,td.ac{text-align:center}
+tr.band td,.banda{background:#2b2b2b;color:#fff;font-size:17px;font-weight:bold;height:36px;padding:0 12px}
+.banda span,tr.band span{background:#fff;color:#111;border-radius:11px;padding:0 9px;font-size:14px;margin-left:8px}
+tr.ver td,.ver{height:32px;font-size:14px;background:#f7f7f7;cursor:pointer;text-align:center;font-weight:bold;padding:6px}
+tr.ver td:hover,.ver:hover{background:#ececec}
+tr.fila{cursor:pointer}
+tr.fila:hover td:not(.st){background:#fff7e0}
+td.st,.st{color:#fff;font-weight:bold;text-align:center;font-size:14px;line-height:1.15;min-width:120px;padding:4px 8px}
+.c-n{background:#8a8a8a}.c-o{background:#ff8c00}.c-r{background:#c0231b}.c-g{background:#1f7a34}
+.pk{width:22px;height:22px;accent-color:#1f7a34;cursor:pointer}
+.btn{min-height:42px;border:2px solid #222;border-radius:5px;background:#fff;color:#111;font:inherit;font-weight:bold;font-size:15px;padding:6px 12px;display:inline-flex;align-items:center;justify-content:center;text-align:center;cursor:pointer}
+.btn:hover{background:#f2f2f2}
+.btn.big{min-height:60px;font-size:20px;width:100%;background:#ff8c00;border-color:#b35f00;color:#fff}
+.btn.big:hover{background:#e67e00}
+.btn.sim{border-color:#6e6e6e;color:#444;font-weight:normal}
+.btn.warn{border-color:#c0231b;color:#c0231b}
+.esp{color:#666;font-size:14px}
+.kpis{display:flex;gap:10px;flex-wrap:wrap}
+.kpi{flex:1 1 220px;background:#fff;border:1px solid #c4c4c4;display:flex;align-items:center;justify-content:space-between;padding:10px 14px;font-size:16px}
+.kpi b{font-size:24px}
+.kpi.r b{color:#c0231b}
+.pad{padding:12px}
+h2{font-size:18px;margin-bottom:8px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:#333}
+.form input,.form select{height:40px;border:1px solid #8a8a8a;padding:0 8px;font-size:16px;background:#fff}
+.form .chk{flex-direction:row;align-items:center}
+.form .chk input{width:20px;height:20px}
+.msg{color:#c0231b;font-weight:bold;min-height:20px;margin-top:8px}
+.pasos{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.paso{flex:1 1 90px;text-align:center;font-size:13px;border:1px solid #ccc;padding:8px 4px;background:#fafafa;color:#8a8a8a;min-width:90px}
+.paso b{display:block;font-size:20px}
+.paso.hecho{color:#1f7a34;border-color:#9fc8aa}
+.paso.ahora{background:#ff8c00;color:#fff;border-color:#b35f00;font-weight:bold}
+.hist{font-size:15px;line-height:1.7}
+.grid2{display:grid;grid-template-columns:1fr;gap:10px}
+.acciones{display:flex;flex-direction:column;gap:8px}
+.etiq{font-size:12px;color:#666;letter-spacing:.4px;text-transform:uppercase}
+.grande{font-size:30px;font-weight:bold}
+.oculto{display:none!important}
+.aviso-sim{background:#fff3b0;border:1px solid #c9a20a;padding:8px 10px;font-size:14px}
+.aviso-esc{background:#e8f0fb;border:1px solid #7aa3d6;padding:8px 10px;font-size:14px;margin-top:8px}
+/* vista de tarjetas (pantalla estrecha) */
+#tarjetas{display:none}
+.tarjeta{background:#fff;border:1px solid #c4c4c4;padding:10px;display:flex;flex-direction:column;gap:6px;cursor:pointer}
+.tarjeta .fila1{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.tarjeta .btn{width:100%}
+.tarjeta .pkl{display:flex;gap:8px;align-items:center;font-size:14px}
+#tarjetas .banda{margin-top:4px}
+@media (min-width:900px){ .grid2{grid-template-columns:1.2fr 1fr} .wrap{padding:14px} }
+@media (max-width:700px){
+  .nav .hint{display:none}
+  .bar b{font-size:14px}
+  .tabla{display:none}
+  #tarjetas{display:flex;flex-direction:column;gap:8px}
+  .nav button{height:44px}
+  .tools input[type=search]{flex-basis:100%}
+}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <b>Surf Doctor · Gestionale nuevo</b>
+  <span class="tag">PRUEBA · datos inventados · no envía nada a nadie</span>
+</div>
+
+<div class="nav">
+  <button id="bInicio" class="act" onclick="ir('lista')">Inicio</button>
+  <button id="bNueva" onclick="ir('nueva')">Nueva ficha</button>
+  <button onclick="restaurarDemo()">Restaurar datos de prueba</button>
+  <span class="hint">Clic en una fila: abre la ficha de ese material</span>
+</div>
+
+<div class="wrap">
+
+  <!-- ===== PRIMERA PÁGINA ===== -->
+  <section id="vLista">
+    <div class="tools">
+      <input type="search" id="buscar" placeholder="Buscar: número, cliente, marca, producto…" oninput="pintarLista()">
+      <label><input type="checkbox" id="verEntregadas" onchange="pintarLista()"> Mostrar entregadas</label>
+    </div>
+    <div class="tabla" id="tabla" style="margin-top:10px">
+      <table>
+        <thead><tr>
+          <th style="width:100px">Número</th><th style="width:90px">Familia</th><th style="width:100px">Llegada</th>
+          <th style="width:130px">Estado</th><th>Producto</th><th style="width:170px">Marca / talla</th>
+          <th style="width:150px">Cliente</th><th style="width:90px">Total</th>
+          <th style="width:90px">Pick up box</th><th style="width:190px">Acción</th>
+        </tr></thead>
+        <tbody id="filas"></tbody>
+      </table>
+    </div>
+    <div id="tarjetas" style="margin-top:10px"></div>
+    <div class="kpis" style="margin-top:10px">
+      <div class="kpi r"><span>Por cobrar</span><b id="k1">—</b></div>
+      <div class="kpi"><span>Dentro del pick up box</span><b id="k2">—</b></div>
+    </div>
+  </section>
+
+  <!-- ===== NUEVA FICHA ===== -->
+  <section id="vNueva" class="oculto">
+    <div class="box pad">
+      <h2>Nueva ficha</h2>
+      <p class="etiq" style="margin-bottom:10px">Cada ficha es nueva. Las anteriores no se tocan.</p>
+      <div class="form">
+        <label>Cliente (nombre)
+          <input id="nCliente" list="listaClientes" maxlength="80" placeholder="Ej.: Cliente Ficticio 30">
+          <datalist id="listaClientes"></datalist>
+        </label>
+        <label>Teléfono <input id="nTel" maxlength="20" inputmode="tel"></label>
+        <label>Familia
+          <select id="nFam"><option>KITE</option><option>WETSUIT</option><option>WING</option><option>BOARD</option><option>SAIL</option></select>
+        </label>
+        <label>Marca <input id="nMarca" maxlength="40"></label>
+        <label>Talla / tamaño <input id="nTalla" maxlength="20" placeholder="Ej.: 9 m, Talla M"></label>
+        <label>Producto / daño <input id="nProd" maxlength="120" placeholder="Ej.: Desgarro en el canopy, 20 cm"></label>
+        <label>Importe del presupuesto (€) <input id="nQuote" type="number" min="0" step="1"></label>
+        <label class="chk"><input type="checkbox" id="nEsc"> Es una escuela</label>
+      </div>
+      <div class="msg" id="nMsg"></div>
+      <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px">
+        <button class="btn big" style="width:auto;padding:0 24px" onclick="guardarNueva()">Guardar ficha</button>
+        <button class="btn" onclick="ir('lista')">Cancelar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FICHA ===== -->
+  <section id="vFicha" class="oculto"></section>
+
+</div>
+
+<script>
+/* ==========================================================
+   PRUEBA · Gestionale Surf Doctor (versión de prueba 0.2)
+   - Solo datos inventados.
+   - No envía emails, WhatsApp ni datos a ningún servidor.
+   - Los datos se guardan en ESTE navegador (localStorage).
+   ========================================================== */
+var KEY = 'surfdoctor-gestionale-prueba-v1';
+var STEPS = ['Llegado','Presupuesto enviado','Aceptado','En reparación','Terminado','Pagado','Facturado','Entregado'];
+var GRUPO = {'Llegado':'Presupuesto','Presupuesto enviado':'Presupuesto','Aceptado':'Reparación','En reparación':'Reparación','Terminado':'Pago y entrega','Pagado':'Pago y entrega','Facturado':'Pago y entrega'};
+var ORDEN_G = ['Presupuesto','Reparación','Pago y entrega'];
+var LIMITE = 3;
+var CLASE = {'Llegado':'c-n','Presupuesto enviado':'c-n','Aceptado':'c-o','En reparación':'c-o','Terminado':'c-r','Pagado':'c-g','Facturado':'c-g','Entregado':'c-g'};
+var expandido = {};
+var verNum = null;
+
+/* Datos inventados de partida. Importes según el Listino 2026 (kite/wing) y las mutas
+   de las respuestas de Nicola (cremallera 15 €, taglio largo desde 25 €, costura abierta desde 10 €). */
+var SEED = [
+ {num:'26FC1090',fam:'WETSUIT',date:'13/12/2026',brand:'HELIX',size:'Talla S',prod:'Reparar cremallera',name:'Cliente Ficticio 11',tel:'+34 600 000 011',state:'Llegado',quote:15,total:null,pk:false,pedido:false,escuela:false},
+ {num:'26FC1098',fam:'KITE',date:'16/12/2026',brand:'OZONE',size:'9 m',prod:'Desgarro en el canopy, 20 cm',name:'Cliente Ficticio 16',tel:'+34 600 000 016',state:'Llegado',quote:35,total:null,pk:false,pedido:false,escuela:false},
+ {num:'26FC1094',fam:'KITE',date:'21/12/2026',brand:'ORION',size:'10 m',prod:'Desgarro en el borde, 20 cm',name:'Cliente Ficticio 12',tel:'+34 600 000 012',state:'Presupuesto enviado',quote:35,total:35,pk:false,pedido:false,escuela:false},
+ {num:'26FC1100',fam:'WETSUIT',date:'25/12/2026',brand:'VENTO Air',size:'Talla M',prod:'Reparar cremallera',name:'Cliente Ficticio 21',tel:'+34 600 000 021',state:'Presupuesto enviado',quote:15,total:15,pk:false,pedido:false,escuela:false},
+ {num:'26FC1099',fam:'WING',date:'15/12/2026',brand:'ARCO',size:'5 m',prod:'Parche en la vela',name:'Cliente Ficticio 17',tel:'+34 600 000 017',state:'Aceptado',quote:10,total:10,pk:false,pedido:false,escuela:false},
+ {num:'26FC1097',fam:'WETSUIT',date:'17/12/2026',brand:'TRIDENT',size:'Talla XL',prod:'Reparar cremallera',name:'Cliente Ficticio 15',tel:'+34 600 000 015',state:'En reparación',quote:15,total:15,pk:false,pedido:false,escuela:false},
+ {num:'26FC1101',fam:'KITE',date:'27/12/2026',brand:'ORBIT Pro',size:'9 m',prod:'Desgarro en canopy, re-stitch y parche',name:'Cliente Ficticio Tres',tel:'+34 600 000 003',state:'En reparación',quote:55,total:55,pk:false,pedido:false,escuela:false},
+ {num:'26FC1080',fam:'KITE',date:'12/12/2026',brand:'MOLA Wave',size:'10 m',prod:'Desgarro en canopy + re-stitch',name:'Cliente Ficticio 05',tel:'+34 600 000 005',state:'Terminado',quote:50,total:50,pk:false,pedido:false,escuela:false},
+ {num:'26FC1082',fam:'WING',date:'20/12/2026',brand:'RIO Pure',size:'4 m',prod:'Re-stitch L.E./T.E.',name:'Cliente Ficticio 07',tel:'+34 600 000 007',state:'Pagado',quote:15,total:15,pk:false,pedido:true,escuela:false},
+ {num:'26FC1091',fam:'KITE',date:'22/12/2026',brand:'AXIS One',size:'7 m',prod:'Abrir/cerrar conexión cosida',name:'Cliente Ficticio 09',tel:'+34 600 000 009',state:'Facturado',quote:10,total:10,pk:true,pedido:true,escuela:false},
+ {num:'26FC1081',fam:'WETSUIT',date:'26/12/2026',brand:'SOL',size:'Talla L',prod:'Corte largo',name:'Cliente Ficticio 06',tel:'+34 600 000 006',state:'Terminado',quote:25,total:25,pk:false,pedido:true,escuela:false},
+ {num:'26FC1103',fam:'KITE',date:'28/12/2026',brand:'NOVA Sky',size:'8 m',prod:'ESCUELA: 2 kites, desgarro en el borde 20 cm',name:'ESCUELA SURF FICTICIA',tel:'+34 600 000 103',state:'Llegado',quote:70,total:null,pk:false,pedido:false,escuela:true}
+];
+
+var DATA = cargar();
+
+function cargar(){
+  try{
+    var t = localStorage.getItem(KEY);
+    if (t){ var d = JSON.parse(t); if (Array.isArray(d)) return d; }
+  }catch(e){}
+  return copiaSeed();
+}
+function copiaSeed(){
+  return JSON.parse(JSON.stringify(SEED)).map(function(r){
+    r.hist = [{t:r.date+' 09:00', x:'Ficha creada (dato de prueba)'}];
+    return r;
+  });
+}
+function guardar(){
+  try{ localStorage.setItem(KEY, JSON.stringify(DATA)); }catch(e){}
+}
+function restaurarDemo(){
+  if (!confirm('¿Volver a los datos de prueba? Se perderán los cambios hechos en esta prueba.')) return;
+  DATA = copiaSeed(); guardar(); verNum = null; ir('lista');
+}
+
+/* ---------- utilidades ---------- */
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function pad(n){ return (n<10?'0':'')+n; }
+function ahora(){ var d=new Date(); return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes()); }
+function hoyTxt(){ var d=new Date(); return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear(); }
+function buscar(num){ for (var i=0;i<DATA.length;i++){ if (DATA[i].num===num) return DATA[i]; } return null; }
+function fechaKey(d){ var p=d.split('/'); return p[2]+p[1]+p[0]; }
+function log(r, texto){ r.hist = r.hist || []; r.hist.push({t:ahora(), x:texto}); }
+function esEscuelaCorta(r){ return !!r.escuela && Number(r.quote)<120; }
+function euros(t){ return (t===null||t===undefined) ? '—' : t+' €'; }
+function coincide(r,q){
+  if (!q) return true;
+  return (r.num+' '+r.name+' '+r.brand+' '+r.size+' '+r.prod+' '+r.fam).toLowerCase().indexOf(q)>=0;
+}
+
+/* ---------- reglas de estado (una sola fuente de verdad) ---------- */
+/* Texto del botón que hace avanzar la ficha; null si espera al Cliente o ya está entregada */
+function accion(r){
+  switch (r.state){
+    case 'Llegado':             return esEscuelaCorta(r) ? 'Empezar reparación' : 'Enviar presupuesto';
+    case 'Presupuesto enviado': return null;
+    case 'Aceptado':            return 'Empezar reparación';
+    case 'En reparación':       return 'Terminado';
+    case 'Terminado':           return r.pedido ? 'Marcar pagado' : 'Pedir pago';
+    case 'Pagado':              return 'Facturar';
+    case 'Facturado':           return 'Entregar';
+    default:                    return null;
+  }
+}
+/* Ejecuta el paso del botón. Simulado: no envía nada a nadie. */
+function ejecutar(r){
+  if (!accion(r)) return;
+  if (r.state==='Llegado'){
+    if (esEscuelaCorta(r)){
+      r.state='En reparación'; r.total=Number(r.quote);
+      log(r,'Empezar reparación (escuela, sin presupuesto; fattura a fin de mes)');
+    } else {
+      r.state='Presupuesto enviado'; r.total=Number(r.quote);
+      log(r,'Presupuesto enviado (SIMULADO: no se envía nada)');
+    }
+  }
+  else if (r.state==='Aceptado'){ r.state='En reparación'; log(r,'Empezar reparación'); }
+  else if (r.state==='En reparación'){ r.state='Terminado'; log(r,'Terminado'); }
+  else if (r.state==='Terminado'){
+    if (!r.pedido){ r.pedido=true; log(r,'Pago pedido (SIMULADO: no se envía nada)'); }
+    else { r.state='Pagado'; log(r,'Marcar pagado'); }
+  }
+  else if (r.state==='Pagado'){ r.state='Facturado'; log(r,'Facturar (SIMULADO: no es una factura oficial)'); }
+  else if (r.state==='Facturado'){ r.state='Entregado'; log(r,'Entregar'); }
+  guardar();
+}
+/* Simulación de la respuesta del Cliente (solo para probar) */
+function simularAcepta(r){
+  if (!r || r.state!=='Presupuesto enviado') return;
+  r.state='Aceptado'; log(r,'El Cliente acepta (SIMULADO)'); guardar();
+  pintarFicha();
+}
+/* Entrega sin pago: solo con el sí explícito de Nicola */
+function entregarSinPagar(r){
+  if (!r || r.state!=='Terminado') return;
+  if (!confirm('Entregar SIN pago. Solo con el sí de Nicola. ¿Confirmas que Nicola lo ha autorizado?')) return;
+  r.state='Entregado'; log(r,'Entregado SIN pago, autorizado por Nicola'); guardar();
+  pintarFicha();
+}
+
+/* ---------- navegación ---------- */
+function ir(v){
+  document.getElementById('vLista').classList.toggle('oculto', v!=='lista');
+  document.getElementById('vNueva').classList.toggle('oculto', v!=='nueva');
+  document.getElementById('vFicha').classList.toggle('oculto', v!=='ficha');
+  document.getElementById('bInicio').classList.toggle('act', v==='lista'||v==='ficha');
+  document.getElementById('bNueva').classList.toggle('act', v==='nueva');
+  if (v==='lista') pintarLista();
+  if (v==='nueva') prepararNueva();
+  if (v==='ficha') pintarFicha();
+  window.scrollTo(0,0);
+}
+
+/* ---------- primera página ---------- */
+function grupos(q, verE){
+  var out = [];
+  var lista = ORDEN_G.slice(); if (verE) lista.push('Entregadas');
+  lista.forEach(function(g){
+    var items = DATA.filter(function(r){
+      var gr = g==='Entregadas' ? (r.state==='Entregado'?'Entregadas':null) : GRUPO[r.state];
+      return gr===g && coincide(r,q);
+    });
+    items.sort(function(a,b){
+      var aa = accion(a)?0:1, bb = accion(b)?0:1;
+      if (aa!==bb) return aa-bb;
+      return fechaKey(a.date) < fechaKey(b.date) ? -1 : 1;
+    });
+    if (items.length || !q) out.push({g:g, items:items});
+  });
+  return out;
+}
+function botonAccion(r, clase){
+  var a = accion(r);
+  if (!a) return '<span class="esp">Esperando al Cliente</span>';
+  return '<span class="btn '+(clase||'')+'" data-accion="'+esc(r.num)+'">'+esc(a)+'</span>';
+}
+function pintarLista(){
+  var tb = document.getElementById('filas'); if (!tb) return;
+  var tj = document.getElementById('tarjetas');
+  var q = (document.getElementById('buscar').value||'').trim().toLowerCase();
+  var verE = document.getElementById('verEntregadas').checked;
+  var cobrar=0, pk=0;
+  DATA.forEach(function(r){
+    if (r.state==='Terminado') cobrar += Number(r.total)||0;
+    if (r.pk && r.state!=='Entregado') pk++;
+  });
+  tb.innerHTML = ''; tj.innerHTML = '';
+  grupos(q, verE).forEach(function(G){
+    var items = G.items, g = G.g;
+    var open = !!expandido[g];
+    var shown = open ? items : items.slice(0,LIMITE);
+    /* tabla (pantalla ancha) */
+    var band = document.createElement('tr'); band.className='band';
+    band.innerHTML = '<td colspan="10">'+esc(g)+'<span>'+items.length+'</span></td>';
+    tb.appendChild(band);
+    shown.forEach(function(r){ tb.appendChild(filaDe(r)); });
+    if (items.length>LIMITE){
+      var ver = document.createElement('tr'); ver.className='ver';
+      ver.innerHTML = '<td colspan="10" data-g="'+esc(g)+'">'+(open?'Ver menos':'Ver todas ('+items.length+')')+'</td>';
+      tb.appendChild(ver);
+    }
+    /* tarjetas (pantalla estrecha) */
+    tj.insertAdjacentHTML('beforeend', '<div class="banda">'+esc(g)+'<span>'+items.length+'</span></div>');
+    shown.forEach(function(r){ tj.insertAdjacentHTML('beforeend', tarjetaDe(r)); });
+    if (items.length>LIMITE){
+      tj.insertAdjacentHTML('beforeend', '<div class="ver" data-g="'+esc(g)+'">'+(open?'Ver menos':'Ver todas ('+items.length+')')+'</div>');
+    }
+  });
+  if (!tb.children.length) tb.innerHTML = '<tr><td colspan="10" class="esp">Ninguna ficha con ese texto.</td></tr>';
+  if (!tj.children.length) tj.innerHTML = '<div class="esp">Ninguna ficha con ese texto.</div>';
+  document.getElementById('k1').textContent = cobrar+' €';
+  document.getElementById('k2').textContent = pk;
+}
+function filaDe(r){
+  var tr = document.createElement('tr'); tr.className='fila'; tr.dataset.num=r.num;
+  tr.innerHTML =
+    '<td class="num">'+esc(r.num)+'</td>'+
+    '<td>'+esc(r.fam)+'</td>'+
+    '<td>'+esc(r.date)+'</td>'+
+    '<td class="st '+CLASE[r.state]+'">'+esc(r.state)+'</td>'+
+    '<td>'+esc(r.prod)+'</td>'+
+    '<td><b>'+esc(r.brand)+'</b><br><small>'+esc(r.size)+'</small></td>'+
+    '<td>'+esc(r.name)+(r.escuela?'<br><small>escuela</small>':'')+'</td>'+
+    '<td class="r">'+euros(r.total)+'</td>'+
+    '<td class="ctr"><input type="checkbox" class="pk" data-pk="'+esc(r.num)+'"'+(r.pk?' checked':'')+' title="Material dentro del pick up box"></td>'+
+    '<td class="ac">'+botonAccion(r)+'</td>';
+  return tr;
+}
+function tarjetaDe(r){
+  return '<div class="tarjeta" data-num="'+esc(r.num)+'">'+
+    '<div class="fila1"><b>'+esc(r.num)+' · '+esc(r.fam)+'</b><span class="st '+CLASE[r.state]+'">'+esc(r.state)+'</span></div>'+
+    '<div><b>'+esc(r.name)+'</b>'+(r.escuela?' <small>(escuela)</small>':'')+'</div>'+
+    '<div>'+esc(r.brand)+' · '+esc(r.size)+'<br><small>'+esc(r.prod)+'</small></div>'+
+    '<div class="fila1"><span class="r" style="font-size:18px;font-weight:bold">Total '+euros(r.total)+'</span>'+
+      '<label class="pkl"><input type="checkbox" class="pk" data-pk="'+esc(r.num)+'"'+(r.pk?' checked':'')+'> Pick up box</label></div>'+
+    botonAccion(r)+
+  '</div>';
+}
+
+/* ---------- nueva ficha ---------- */
+function prepararNueva(){
+  var dl = document.getElementById('listaClientes');
+  var nombres = {};
+  DATA.forEach(function(r){ nombres[r.name]=true; });
+  dl.innerHTML = Object.keys(nombres).map(function(n){ return '<option value="'+esc(n)+'">'; }).join('');
+  document.getElementById('nMsg').textContent = '';
+}
+function siguienteNum(){
+  var max = 1079;
+  DATA.forEach(function(r){ var n=parseInt(String(r.num).replace(/^26FC/,''),10); if (n>max) max=n; });
+  return '26FC'+(max+1);
+}
+function guardarNueva(){
+  var msg = document.getElementById('nMsg');
+  var cli = document.getElementById('nCliente').value.trim();
+  var prod = document.getElementById('nProd').value.trim();
+  var quote = Number(document.getElementById('nQuote').value);
+  var esc_ = document.getElementById('nEsc').checked;
+  if (!cli){ msg.textContent='Escribe el nombre del cliente.'; return; }
+  if (!prod){ msg.textContent='Escribe el producto o el daño.'; return; }
+  if (!(quote>0)){ msg.textContent='Escribe el importe del presupuesto.'; return; }
+  var r = {
+    num: siguienteNum(), fam: document.getElementById('nFam').value, date: hoyTxt(),
+    brand: document.getElementById('nMarca').value.trim(), size: document.getElementById('nTalla').value.trim(),
+    prod: prod, name: esc_ ? cli.toUpperCase() : cli, tel: document.getElementById('nTel').value.trim(),
+    state:'Llegado', quote:quote, total:null, pk:false, pedido:false, escuela:esc_, hist:[]
+  };
+  log(r,'Ficha creada');
+  DATA.push(r); guardar();
+  verNum = r.num; ir('ficha');
+}
+
+/* ---------- ficha ---------- */
+function abrirFicha(num){ verNum = num; ir('ficha'); }
+function pintarFicha(){
+  var sec = document.getElementById('vFicha');
+  var r = verNum ? buscar(verNum) : null;
+  if (!r){ sec.innerHTML = '<div class="box pad"><p>Ficha no encontrada.</p><div style="margin-top:10px"><button class="btn" onclick="ir(\'lista\')">Volver a la lista</button></div></div>'; return; }
+  var idx = STEPS.indexOf(r.state);
+  var pasos = STEPS.map(function(s,i){
+    var cls = i<idx ? 'paso hecho' : (i===idx ? 'paso ahora' : 'paso');
+    var sym = i<idx ? '✓' : (i===idx ? '●' : '○');
+    return '<div class="'+cls+'"><b>'+sym+'</b>'+esc(s)+'</div>';
+  }).join('');
+  var a = accion(r);
+  var botones = '';
+  if (a) botones += '<button class="btn big" data-accion="'+esc(r.num)+'">'+esc(a)+'</button>';
+  else if (r.state==='Presupuesto enviado') botones += '<div class="esp">Esperando al Cliente. Nada que hacer aquí.</div>';
+  else if (r.state==='Entregado') botones += '<div class="esp">Ficha entregada. Sale de la lista (aparece con «Mostrar entregadas»).</div>';
+  if (r.state==='Presupuesto enviado') botones += '<button class="btn sim" style="margin-top:8px;width:100%" data-simular="'+esc(r.num)+'">Simular: el Cliente acepta</button>';
+  if (r.state==='Terminado') botones += '<button class="btn warn" style="margin-top:8px;width:100%" data-sinpagar="'+esc(r.num)+'">Entregar sin pagar (solo con el sí de Nicola)</button>';
+  var hist = (r.hist||[]).map(function(h){ return esc(h.t)+' · '+esc(h.x); }).join('<br>');
+  var avisoEsc = '';
+  if (r.escuela){
+    avisoEsc = '<div class="aviso-esc"><b>Escuela:</b> '+(esEscuelaCorta(r)?'presupuesto menor de 120 €: no hay presupuesto, va directo a reparación. ':'')+
+      'Se entrega primero y se factura a fin de mes con todas las piezas del mes. La factura de fin de mes NO está incluida en esta prueba.</div>';
+  }
+  sec.innerHTML =
+    '<div class="box pad">'+
+      '<div class="etiq">Ficha '+esc(r.num)+' · '+esc(r.fam)+' · llegada '+esc(r.date)+'</div>'+
+      '<div class="grande" style="margin-top:4px">'+esc(r.name)+'</div>'+
+      '<div>'+esc(r.tel||'')+(r.escuela?' · <b>ESCUELA</b>':'')+'</div>'+
+      '<div style="margin-top:8px"><b>'+esc(r.brand)+'</b> '+esc(r.size)+' — '+esc(r.prod)+'</div>'+
+    '</div>'+
+    '<div class="box pad" style="margin-top:10px"><div class="etiq">Estado</div><div class="pasos">'+pasos+'</div>'+
+      '<div class="aviso-sim">Los pasos «Enviar», «Pedir pago», «Facturar» y «Simular» son solo de prueba: no se envía nada a nadie.</div>'+
+      avisoEsc+
+    '</div>'+
+    '<div class="grid2" style="margin-top:10px">'+
+      '<div class="box pad"><div class="etiq">Qué haces ahora</div><div class="acciones" style="margin-top:8px">'+botones+'</div>'+
+        '<label style="display:flex;gap:8px;align-items:center;margin-top:14px;font-size:16px"><input type="checkbox" id="pkFicha" '+(r.pk?'checked':'')+' style="width:22px;height:22px"> Material dentro del pick up box</label>'+
+      '</div>'+
+      '<div class="box pad"><div class="etiq">Total</div><div class="grande">'+euros(r.total)+'</div>'+
+        '<div style="margin-top:6px">Presupuesto: '+esc(r.quote)+' €'+(r.pedido?' · pago pedido':'')+'</div>'+
+        '<div class="etiq" style="margin-top:14px">Historial</div><div class="hist">'+hist+'</div>'+
+      '</div>'+
+    '</div>'+
+    '<div style="margin-top:12px"><button class="btn" onclick="ir(\'lista\')">← Volver a la lista</button></div>';
+}
+
+/* ---------- eventos ---------- */
+function initEventos(){
+  var vl = document.getElementById('vLista');
+  vl.addEventListener('click', function(ev){
+    var t = ev.target;
+    if (t.dataset && t.dataset.g){ var g=t.dataset.g; expandido[g]=!expandido[g]; pintarLista(); return; }
+    if (t.dataset && t.dataset.accion){
+      ev.stopPropagation();
+      var r = buscar(t.dataset.accion); if (r){ ejecutar(r); } pintarLista(); return;
+    }
+    if (t.classList && t.classList.contains('pk')){
+      ev.stopPropagation();
+      var r2 = buscar(t.dataset.pk); if (r2){ r2.pk = t.checked; guardar(); } pintarLista(); return;
+    }
+    var fila = t.closest ? t.closest('[data-num]') : null;
+    if (fila && fila.dataset.num) abrirFicha(fila.dataset.num);
+  });
+  document.getElementById('vFicha').addEventListener('click', function(ev){
+    var t = ev.target;
+    if (t.dataset && t.dataset.accion){
+      var r = buscar(t.dataset.accion); if (r){ ejecutar(r); } pintarFicha(); return;
+    }
+    if (t.dataset && t.dataset.simular){ simularAcepta(buscar(t.dataset.simular)); return; }
+    if (t.dataset && t.dataset.sinpagar){ entregarSinPagar(buscar(t.dataset.sinpagar)); return; }
+    if (t.id==='pkFicha'){
+      var r3 = buscar(verNum); if (r3){ r3.pk = t.checked; guardar(); }
+    }
+  });
+}
+function init(){ initEventos(); ir('lista'); }
+if (typeof window !== 'undefined' && typeof document !== 'undefined') init();
+</script>
+</body>
+</html>
